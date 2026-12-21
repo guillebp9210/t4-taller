@@ -7,8 +7,49 @@
 
 -- TODO 1
 
+CREATE TABLE socios (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  alta DATE NOT NULL
+);
+
+CREATE TABLE salas (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL UNIQUE,
+  afoto INTEGER NOT NULL CHECK (aforo > 0)
+);
+
+CREATE TABLE entrenadores (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  especialidad VARCHAR(100)
+);
+
+CREATE TABLE sesiones (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  actividad VARCHAR(100) NOT NULL,
+  dia DATE NOT NULL,
+  hora TIME NOT NULL,
+  sala_id INTEGER NOT NULL REFERENCES salas(id),
+  entrenador_id INTEGER NOT NULL REFERENCES entrenadores(id)
+  UNIQUE (sala_id, dia, hora),
+  UNIQUE (entrenador_id, dia, hora)
+);
+
+CREATE TABLE inscripciones (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  socio_id INTEGER NOT NULL REFERENCES socios(id),
+  sesion_id INTEGER NOT NULL REFERENCES sesiones(id),
+  asistio BOOLEAN NOT NULL,
+  UNIQUE (socio_id, sesion_id)
+);
 -- ------------------------------------------------------------------------------------------
 -- RESPUESTA: ¿se puede garantizar el aforo con un CHECK?
 --
 -- TODO 1: escribe aquí tu respuesta, en comentarios.
+-- 
+-- No se puede garantizar con un "CHECK" porque con una restricción "CHECK" 
+-- solo puede evaluar valores de la fila actual, no puede hacer subconsultas 
+-- sobre inscripciones ni leer el aforo de salas.
 -- ------------------------------------------------------------------------------------------
